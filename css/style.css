@@ -1,34 +1,22 @@
-/* 無線電追蹤三角定位工具 — style.css */
+/* BatchTriangulation — app-specific styles.
+   Tokens, app bar, .md-btn, .btn-primary/.btn-secondary, visit chip and the
+   theme + language controls come from the shared Field-Box UI
+   (portfolio/assets/css/field-box-ui.css). Use its variables here; never
+   hard-code colours, or dark mode breaks. Map tiles are never inverted —
+   only the surrounding UI (panel, Leaflet chrome, popups) follows the theme. */
 
-/* Google Material Design tokens */
 :root {
-  --md-primary: #1a73e8;
-  --md-primary-hover: #1765cc;
-  --md-primary-container: #e8f0fe;
-  --md-on-primary: #ffffff;
-  --md-surface: #ffffff;
-  --md-surface-1: #f8f9fa;
-  --md-outline: #dadce0;
-  --md-on-surface: #202124;
-  --md-on-surface-var: #5f6368;
-  --md-error: #d93025;
-  --md-warn: #e37400;
-  --radius: 8px;
-  --md-shadow-1: 0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15);
-  --md-shadow-2: 0 1px 2px 0 rgba(60,64,67,.30), 0 2px 6px 2px rgba(60,64,67,.15);
-  --font-sans: Roboto, "Noto Sans TC", Arial, sans-serif;
-  --font-mono: "Roboto Mono", monospace;
+  /* App-only semantic tokens (shared UI has no warning colour). */
+  --warn: #b06000;
+  --error-bg: #fce8e6;
+}
+:root[data-fb-theme="dark"] {
+  --warn: #fdd663;
+  --error-bg: #5f2120;
 }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--md-primary); outline-offset: 2px; }
-
 body {
-  font-family: var(--font-sans);
   font-size: 14px;
-  background: var(--md-surface-1);
-  color: var(--md-on-surface);
   display: flex;
   flex-direction: column;   /* app bar on top, then map + panel */
   height: 100vh;
@@ -36,90 +24,9 @@ body {
   overflow: hidden;
 }
 
-/* ── Top app bar (spans full width above map + panel) ─────────────── */
-.app-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex: none;
-  height: 64px;
-  padding: 0 16px 0 24px;
-  background: var(--md-surface);
-  border-bottom: 1px solid var(--md-outline);
-  z-index: 30;
-}
-
-.app-bar-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.app-bar-logo {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  flex: none;
-}
-
-.app-bar-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--md-on-surface);
-  letter-spacing: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.app-bar-actions { display: flex; align-items: center; gap: 4px; }
-
-/* Material text button */
-.md-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 18px;
-  background: transparent;
-  color: var(--md-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: .0107142857em;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color .15s ease;
-}
-.md-btn:hover { background: rgba(26,115,232,.08); }
-.md-btn:active { background: rgba(26,115,232,.16); }
-.md-btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
-
-/* Visit counter chip */
-.visit-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
-  font-size: 12px;
-  white-space: nowrap;
-}
-.visit-chip b {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--md-on-surface);
-}
+/* Shared app-bar is sticky; here it is a fixed row of the column layout,
+   and its actions wrap to a second row under 1024px (shared CSS). */
+.app-bar { flex: none; position: relative; z-index: 1100; }
 
 /* ── Body row: map + panel ────────────────────────────────────────── */
 .app-body { display: flex; flex: 1; min-height: 0; }
@@ -131,64 +38,29 @@ body {
   position: relative;
 }
 
-
-
-/* ── Azimuth popup (inside #map) ─────────────────────────────────── */
-#az-popup {
-  position: absolute;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.25);
+/* Leaflet chrome follows the theme; tiles/markers keep their own colours. */
+.leaflet-bar a,
+.leaflet-control-layers,
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--card);
+  color: var(--ink);
 }
-
-#az-popup-inner {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px 20px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 240px;
+.leaflet-bar a { border-bottom-color: var(--line); }
+.leaflet-bar a:hover { background: var(--surface-2); }
+.leaflet-control-attribution {
+  background: var(--card);
+  color: var(--muted);
 }
-
-#az-popup-coords {
-  font-size: 12px;
-  color: #666;
-  font-family: monospace;
-}
-
-#az-popup-inner label {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-  color: #444;
-  gap: 4px;
-}
-
-#az-popup-input {
-  padding: 6px 8px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 16px;
-  width: 100%;
-}
-
-.az-popup-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
+.leaflet-control-attribution a { color: var(--accent); }
+.leaflet-container { font-family: var(--font-sans); }
 
 /* ── Right panel ─────────────────────────────────────────────────── */
 #panel {
   width: 360px;
   flex-shrink: 0;
-  background: var(--md-surface);
-  border-left: 1px solid var(--md-outline);
+  background: var(--card);
+  border-left: 1px solid var(--line);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
@@ -196,32 +68,29 @@ body {
   gap: 0;
 }
 
-/* Panel top spacing (app bar now lives outside the panel) */
-#panel > .section:first-of-type { padding-top: 14px; }
-
 /* ── Sections ────────────────────────────────────────────────────── */
 .section {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--line);
 }
 
-.section:first-child { padding-top: 4px; }
+#panel > .section:first-of-type { padding-top: 14px; }
 #help-section { border-bottom: none; }
 
 .section-title {
   font-size: 11px;
   font-weight: 500;
-  color: var(--md-on-surface-var);
+  color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .sub-label {
   font-size: 11px;
-  color: #999;
+  color: var(--muted);
   margin-bottom: 3px;
 }
 
@@ -240,15 +109,13 @@ body {
 }
 
 /* ── Radio button group ──────────────────────────────────────────── */
-.radio-group {
-  display: flex;
-}
+.radio-group { display: flex; }
 
 .radio-btn {
   padding: 6px 16px;
-  border: 1px solid var(--md-outline);
-  background: var(--md-surface);
-  color: var(--md-on-surface-var);
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -263,241 +130,69 @@ body {
 .radio-btn:last-child  { border-radius: 0 18px 18px 0; margin-left: -1px; }
 
 .radio-btn.active {
-  background: var(--md-primary-container);
-  color: var(--md-primary-hover);
-  border-color: var(--md-primary);
+  background: var(--accent-container);
+  color: var(--accent);
+  border-color: var(--accent);
   position: relative;
   z-index: 1;
 }
 
-.radio-btn:not(.active):hover { background: rgba(60,64,67,.06); }
+.radio-btn:not(.active):hover { background: var(--surface-2); }
+.radio-btn:disabled { opacity: .45; cursor: not-allowed; }
 
-/* ── Declination note ────────────────────────────────────────────── */
+/* ── Notes / date row ────────────────────────────────────────────── */
 .inline-note {
   font-size: 13px;
-  color: #888;
-  font-family: monospace;
+  color: var(--muted);
+  font-family: var(--font-mono);
 }
 
-.inline-note.highlight { color: var(--md-warn); font-weight: 500; }
-
-/* ── Date row ────────────────────────────────────────────────────── */
 .date-row {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #555;
+  color: var(--muted);
+  flex-wrap: wrap;
 }
 
 .date-row input {
   padding: 3px 6px;
-  border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 13px;
 }
 
 /* ── Error banner ────────────────────────────────────────────────── */
 #error-banner {
-  background: #fee;
-  color: #c00;
-  border: 1px solid #fcc;
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error);
   border-radius: 4px;
   padding: 6px 10px;
   font-size: 13px;
-  margin-bottom: 4px;
+  margin-top: 10px;
 }
-
-/* ── Station list ────────────────────────────────────────────────── */
-#station-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.station-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.station-badge {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 11px;
-  font-weight: 700;
-  text-align: center;
-  line-height: 26px;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: transform .15s ease-out, box-shadow .15s ease-out;
-}
-.station-badge:hover { transform: scale(1.12); box-shadow: 0 0 0 3px rgba(26,115,232,.25); }
-
-.station-row {
-  border-radius: var(--radius);
-  padding: 3px 4px;
-  transition: background .2s ease;
-}
-.station-row.active {
-  background: var(--md-primary-container);
-  box-shadow: inset 3px 0 0 var(--md-primary);
-}
-
-.station-row input.latlon-input {
-  flex: 1;
-  padding: 4px 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 13px;
-  min-width: 0;
-}
-
-.station-row input.az-input {
-  width: 60px;
-  padding: 4px 5px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 13px;
-  text-align: right;
-}
-
-.az-label {
-  font-size: 11px;
-  color: #999;
-  flex-shrink: 0;
-}
-
-.btn-delete {
-  padding: 3px 7px;
-  border: 1px solid #e88;
-  border-radius: 4px;
-  background: #fff0f0;
-  color: #c00;
-  cursor: pointer;
-  font-size: 12px;
-  flex-shrink: 0;
-}
-
-.btn-delete:hover { background: #ffe0e0; }
 
 /* ── Action buttons ──────────────────────────────────────────────── */
-#station-actions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 .btn-action {
   padding: 7px 14px;
-  border: 1px solid var(--md-outline);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--md-surface);
-  color: var(--md-primary);
+  background: var(--card);
+  color: var(--accent);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background .15s ease;
 }
-.btn-action:hover { background: rgba(26,115,232,.08); }
-.btn-action:active { background: rgba(26,115,232,.16); }
-
-.btn-action.danger {
-  border-color: var(--md-outline);
-  color: var(--md-error);
-  background: var(--md-surface);
-}
-
-.btn-action.danger:hover { background: rgba(217,48,37,.08); }
-
-/* ── Manual form ─────────────────────────────────────────────────── */
-#manual-form {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px 12px;
-  background: #fafafa;
-  border: 1px solid #eee;
-  border-radius: 6px;
-}
-
-#manual-form label {
-  display: flex;
-  flex-direction: column;
-  font-size: 12px;
-  color: #555;
-  gap: 3px;
-}
-
-#manual-form input {
-  padding: 5px 7px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-}
-
-.form-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-/* ── Results ─────────────────────────────────────────────────────── */
-.result-row {
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-  font-size: 14px;
-}
-
-.result-label {
-  color: #777;
-  flex-shrink: 0;
-  min-width: 68px;
-}
-
-.result-value {
-  font-weight: 700;
-  font-family: monospace;
-  font-size: 14px;
-}
-
-.result-value.warn { color: var(--md-warn); }
-
-/* ── Result action buttons (copy / maps) ────────────────────────── */
-#result-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: 2px;
-}
-
-.btn-result-action {
-  padding: 5px 14px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-surface);
-  color: var(--md-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  transition: background 0.15s;
-}
-
-.btn-result-action:hover { background: rgba(26,115,232,.08); }
+.btn-action:hover { background: var(--accent-container); }
 
 /* ── Link-style button ───────────────────────────────────────────── */
 .link-btn {
   background: none;
   border: none;
-  color: var(--md-primary);
+  color: var(--accent);
   cursor: pointer;
   font-family: inherit;
   font-size: 13px;
@@ -511,73 +206,33 @@ body {
 /* ── Help ────────────────────────────────────────────────────────── */
 #help-body {
   font-size: 13px;
-  color: #555;
+  color: var(--muted);
   line-height: 1.65;
 }
 
 #help-body dt {
   font-weight: 600;
-  color: #333;
+  color: var(--ink);
   margin-top: 8px;
 }
 
-#help-body dd {
-  margin-left: 10px;
-  color: #666;
+#help-body dd { margin-left: 10px; }
+#help-body code {
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
 }
-
-/* ── Angles table ────────────────────────────────────────────────── */
-#all-angles table {
-  border-collapse: collapse;
-  font-size: 13px;
-  margin-top: 4px;
-}
-
-#all-angles td { padding: 2px 14px 2px 0; color: #444; }
 
 /* ── Panel bottom spacer ─────────────────────────────────────────── */
 .panel-spacer { height: 16px; flex-shrink: 0; }
 
-/* ── Primary / Secondary buttons ────────────────────────────────── */
-.btn-primary {
-  padding: 0 24px;
-  height: 36px;
-  border: none;
-  border-radius: 18px;
-  background: var(--md-primary);
-  color: var(--md-on-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: .0107142857em;
-  transition: background .15s ease, box-shadow .15s ease;
-}
-
-.btn-primary:hover { background: var(--md-primary-hover); box-shadow: var(--md-shadow-1); }
-.btn-primary:active { background: #185abc; }
-
-.btn-secondary {
-  padding: 0 20px;
-  height: 36px;
-  border: 1px solid var(--md-outline);
-  border-radius: 18px;
-  background: var(--md-surface);
-  color: var(--md-primary);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background .15s ease;
-}
-.btn-secondary:hover { background: rgba(26,115,232,.08); }
-
-/* ── Leaflet custom markers ──────────────────────────────────────── */
+/* ── Leaflet custom markers (semantic data colours, theme-independent) ── */
 .station-marker {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  color: #fff;
+  color: #fff; /* label on a saturated group-colour disc */
   font-size: 11px;
   font-weight: 700;
   text-align: center;
@@ -589,25 +244,16 @@ body {
 .target-marker {
   width: 24px;
   height: 24px;
-  color: #e00;
+  color: #e00; /* fallback only; JS sets the group colour inline */
   font-size: 22px;
   font-weight: 900;
   text-align: center;
   line-height: 24px;
-  text-shadow: 0 0 3px #fff, 0 0 6px #fff;
+  text-shadow: 0 0 3px #fff, 0 0 6px #fff; /* halo so the ✕ reads on any tile */
 }
 
 /* ── Mobile: stack map above panel; the 360px side panel cannot fit ──── */
 @media (max-width: 768px) {
-  .app-bar { height: 56px; padding: 0 8px 0 12px; gap: 8px; }
-  .app-bar-title { font-size: 15px; }
-  .app-bar-logo { width: 26px; height: 26px; }
-  .app-bar-actions { gap: 0; }
-  /* Icon-only actions: zero out the label but keep it for screen readers */
-  .md-btn { font-size: 0; gap: 0; padding: 0; width: 44px; height: 44px; justify-content: center; }
-  .md-btn svg { width: 22px; height: 22px; }
-  .visit-chip { display: none; }
-
   .app-body { flex-direction: column; }
   #map { flex: none; height: 45vh; min-height: 260px; width: 100%; }
   #panel {
@@ -615,18 +261,16 @@ body {
     flex: 1 1 auto;
     min-height: 0;
     border-left: none;
-    border-top: 1px solid var(--md-outline);
+    border-top: 1px solid var(--line);
   }
 
   /* Touch targets — 44px minimum */
   .radio-btn { padding: 11px 18px; font-size: 14px; }
   .btn-action { padding: 11px 16px; font-size: 14px; }
-  .btn-primary, .btn-secondary { height: 44px; }
   .link-btn { padding: 8px 0; font-size: 14px; }
 
   /* Legibility */
   .section-title { font-size: 12px; }
   .sub-label { font-size: 12px; }
-  .inline-note { font-size: 13px; }
   .date-row input { font-size: 16px; padding: 9px 8px; }
 }

@@ -1,4 +1,5 @@
-/* 批次三角定位工具 — batch.css — additions on top of style.css */
+/* BatchTriangulation — batch.css — additions on top of style.css.
+   Colours come from the shared Field-Box UI variables (see style.css). */
 
 /* ── Column-mapping modal ────────────────────────────────────────── */
 #mapping-modal {
@@ -13,7 +14,8 @@
 }
 
 #mapping-box {
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   border-radius: 10px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.35);
   width: min(820px, 100%);
@@ -25,8 +27,8 @@
 }
 
 #mapping-head { display: flex; flex-direction: column; gap: 2px; }
-#mapping-title { font-size: 17px; font-weight: 500; color: var(--md-on-surface, #202124); }
-#mapping-sub { font-size: 12px; color: #888; }
+#mapping-title { font-size: 17px; font-weight: 500; color: var(--ink); }
+#mapping-sub { font-size: 12px; color: var(--muted); }
 
 #mapping-selectors {
   display: grid;
@@ -38,20 +40,20 @@
   display: flex;
   flex-direction: column;
   font-size: 12px;
-  color: #555;
+  color: var(--muted);
   gap: 3px;
 }
 
 #mapping-selectors select {
   padding: 5px 6px;
-  border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 13px;
+  min-width: 0;
 }
 
 #mapping-preview {
   overflow: auto;
-  border: 1px solid #eee;
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
@@ -62,25 +64,25 @@
 }
 
 #mapping-preview th, #mapping-preview td {
-  border: 1px solid #eee;
+  border: 1px solid var(--line);
   padding: 4px 8px;
   text-align: left;
 }
 
 #mapping-preview th {
-  background: #f5f7fa;
-  color: #333;
+  background: var(--surface-2);
+  color: var(--ink);
   font-weight: 600;
   position: sticky;
   top: 0;
 }
 
-#mapping-preview td { color: #555; }
+#mapping-preview td { color: var(--muted); }
 
 #mapping-error {
-  background: #fee;
-  color: #c00;
-  border: 1px solid #fcc;
+  background: var(--error-bg);
+  color: var(--error);
+  border: 1px solid var(--error);
   border-radius: 4px;
   padding: 6px 10px;
   font-size: 13px;
@@ -94,28 +96,29 @@
 
 /* ── Upload dropzone ─────────────────────────────────────────────── */
 #dropzone {
-  border: 1px dashed var(--md-outline, #dadce0);
-  border-radius: var(--radius, 8px);
-  background: var(--md-surface-1, #f8f9fa);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
   padding: 16px 12px;
   text-align: center;
   transition: background 0.15s, border-color 0.15s;
 }
 
 #dropzone.dragover {
-  border-color: var(--md-primary, #1a73e8);
-  background: var(--md-primary-container, #e8f0fe);
+  border-color: var(--accent);
+  background: var(--accent-container);
 }
 
-.dz-icon { font-size: 22px; color: #888; line-height: 1; }
-.dz-main { font-size: 14px; color: #444; margin-top: 4px; }
-.dz-hint { font-size: 11px; color: #aaa; margin-top: 2px; }
+.dz-icon { font-size: 22px; color: var(--muted); line-height: 1; }
+.dz-main { font-size: 14px; color: var(--ink); margin-top: 4px; }
+.dz-hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
 .dz-actions {
   display: flex;
   gap: 6px;
   justify-content: center;
   margin-top: 10px;
+  flex-wrap: wrap;
 }
 
 /* ── Legend ──────────────────────────────────────────────────────── */
@@ -123,6 +126,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 #legend-actions {
@@ -144,17 +149,17 @@
   align-items: center;
   gap: 8px;
   padding: 6px 6px;
-  border-top: 1px solid #eee;
-  border-radius: var(--radius, 8px);
+  border-top: 1px solid var(--line);
+  border-radius: var(--radius);
   cursor: pointer;
   transition: background .15s ease;
 }
 
-.legend-row:hover { background: rgba(60,64,67,.06); }
+.legend-row:hover { background: var(--surface-2); }
 
 .legend-row.active {
-  background: var(--md-primary-container, #e8f0fe);
-  box-shadow: inset 3px 0 0 var(--md-primary, #1a73e8);
+  background: var(--accent-container);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .legend-row input[type="checkbox"] {
@@ -173,22 +178,20 @@
 
 .legend-body { min-width: 0; flex: 1; }
 
-.legend-name { font-size: 13px; color: #222; }
+.legend-name { font-size: 13px; color: var(--ink); }
 
 .legend-detail {
   font-size: 11px;
-  color: #777;
-  font-family: monospace;
+  color: var(--muted);
+  font-family: var(--font-mono);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.legend-detail.warn    { color: var(--md-warn, #e37400); }
-
-
-.legend-detail.partial { color: #c00; }
-.legend-detail.danger  { color: #c00; font-family: system-ui, sans-serif; }
+.legend-detail.warn    { color: var(--warn); }
+.legend-detail.partial { color: var(--error); }
+.legend-detail.danger  { color: var(--error); font-family: var(--font-sans); }
 
 /* ── Compact global-setting toggles ──────────────────────────────── */
 #global-settings .radio-btn {
@@ -211,8 +214,8 @@
   height: 40px;
   border: none;
   border-radius: 20px;
-  background: var(--md-primary, #1a73e8);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   font-family: inherit;
   font-size: 14px;
   font-weight: 500;
@@ -221,23 +224,22 @@
   transition: background .15s ease, box-shadow .15s ease;
 }
 
-.btn-download-main:hover { background: var(--md-primary-hover, #1765cc); box-shadow: var(--md-shadow-1); }
-.btn-download-main:active { background: #185abc; }
+.btn-download-main:hover { background: var(--accent-hover); box-shadow: var(--md-shadow-1); }
 
 .btn-clear-main {
   width: 100%;
   height: 36px;
-  border: 1px solid var(--md-outline, #dadce0);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: #fff;
-  color: var(--md-error, #d93025);
+  background: var(--card);
+  color: var(--error);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: background .15s ease;
 }
-.btn-clear-main:hover { background: rgba(217,48,37,.08); }
+.btn-clear-main:hover { background: var(--error-bg); }
 
 /* ── Mobile ─────────────────────────────────────────────────────── */
 @media (max-width: 768px) {
