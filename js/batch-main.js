@@ -19,6 +19,9 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Dynamic strings follow the shared Field-Box UI language (中文|EN).
+const t = (zh, en) => (window.FieldBoxUI ? window.FieldBoxUI.t(zh, en) : zh);
+
 // ── DOM refs ───────────────────────────────────────────────────────────────
 const errorBannerEl = document.getElementById('error-banner');
 const uploadStatusEl = document.getElementById('upload-status');
@@ -116,18 +119,18 @@ function fillSelect(sel, header, includeNone, guessIdx) {
   sel.innerHTML = '';
   const first = document.createElement('option');
   first.value = includeNone ? '-1' : '';
-  first.textContent = includeNone ? '（無）' : '請選擇';
+  first.textContent = includeNone ? t('（無）', '(none)') : t('請選擇', 'Please choose');
   sel.appendChild(first);
   header.forEach((h, i) => {
     const o = document.createElement('option');
     o.value = String(i);
-    o.textContent = h.trim() === '' ? `（欄 ${i + 1}）` : h;
+    o.textContent = h.trim() === '' ? t(`（欄 ${i + 1}）`, `(column ${i + 1})`) : h;
     sel.appendChild(o);
   });
   sel.value = guessIdx === -1 ? (includeNone ? '-1' : '') : String(guessIdx);
 }
 
-function openMappingModal() {
+function openMappingModal(keepFocus) {
   const header = state.rawHeader;
   fillSelect(selGroup,   header, false, guessColumn(header, 'group'));
   fillSelect(selLat,     header, false, guessColumn(header, 'lat'));
@@ -149,26 +152,34 @@ function openMappingModal() {
 
   mappingError.hidden = true;
   mappingModal.hidden = false;
+  if (!keepFocus) {
+    lastFocusEl = document.activeElement;
+    selGroup.focus();
+  }
 }
 
-document.getElementById('mapping-cancel').addEventListener('click', () => {
+let lastFocusEl = null;
+function closeMappingModal() {
   mappingModal.hidden = true;
-});
+  if (lastFocusEl && lastFocusEl.focus) lastFocusEl.focus();
+}
+
+document.getElementById('mapping-cancel').addEventListener('click', closeMappingModal);
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !mappingModal.hidden) mappingModal.hidden = true;
+  if (e.key === 'Escape' && !mappingModal.hidden) closeMappingModal();
 });
 
 document.getElementById('mapping-confirm').addEventListener('click', () => {
   const g = selGroup.value, la = selLat.value, lo = selLon.value, az = selAzimuth.value;
   if (g === '' || la === '' || lo === '' || az === '') {
-    mappingError.textContent = '請為 group、lat、lon、azimuth 都選擇欄位';
+    mappingError.textContent = t('請為 group、lat、lon、azimuth 都選擇欄位', 'Please choose a column for group, lat, lon and azimuth');
     mappingError.hidden = false;
     return;
   }
   const picks = [g, la, lo, az].map(Number);
   if (new Set(picks).size !== picks.length) {
-    mappingError.textContent = 'group、lat、lon、azimuth 不可選到同一欄';
+    mappingError.textContent = t('group、lat、lon、azimuth 不可選到同一欄', 'group, lat, lon and azimuth cannot use the same column');
     mappingError.hidden = false;
     return;
   }
@@ -176,7 +187,7 @@ document.getElementById('mapping-confirm').addEventListener('click', () => {
     group: Number(g), lat: Number(la), lon: Number(lo),
     azimuth: Number(az), date: Number(selDate.value),
   };
-  mappingModal.hidden = true;
+  closeMappingModal();
   applyMapping();
 });
 
@@ -186,7 +197,7 @@ function loadCSV(text) {
   let rows;
   try {
     rows = parseCSV(text);
-    if (rows.length < 2) throw new Error('CSV 沒有資料列');
+    if (rows.length < 2) throw new Error(t('CSV 沒有資料列', 'The CSV has no data rows'));
   } catch (e) {
     showError(e.message);
     return;
@@ -234,14 +245,21 @@ function applyMapping() {
   redraw(true);
 
   const hasDate = state.colIdx.date !== -1;
-  uploadStatusEl.textContent =
-    `已載入 ${state.groups.length} 組、${state.rawRows.length} 列` + (hasDate ? '（含 date 欄）' : '');
+  refreshUploadStatus();
   uploadStatusEl.hidden = false;
   downloadSecEl.hidden = state.groups.length === 0;
   legendActionsEl.hidden = state.groups.length === 0;
   legendEmptyEl.hidden = state.groups.length > 0;
   btnDateCsv.disabled = !hasDate;
-  btnDateCsv.title = hasDate ? '' : 'CSV 無 date 欄';
+  btnDateCsv.title = hasDate ? '' : t('CSV 無 date 欄', 'The CSV has no date column');
+}
+
+function refreshUploadStatus() {
+  if (!state.colIdx) return;
+  const hasDate = state.colIdx.date !== -1;
+  uploadStatusEl.textContent = t(
+    `已載入 ${state.groups.length} 組、${state.rawRows.length} 列` + (hasDate ? '（含 date 欄）' : ''),
+    `Loaded ${state.groups.length} groups, ${state.rawRows.length} rows` + (hasDate ? ' (with date column)' : ''));
 }
 
 // ── Compute all groups ───────────────────────────────────────────────────
@@ -305,25 +323,25 @@ function redraw(fit) {
     const ignored = new Set(g.ignoredIds || []);
 
     g.calcStations.forEach(s => {
-      const flag = ignored.has(s.id) ? '<br><i>此站無交會，已忽略</i>' : '';
+      const flag = ignored.has(s.id) ? t('<br><i>此站無交會，已忽略</i>', '<br><i>No intersection — station ignored</i>') : '';
       const info =
-        `<b>${escapeHtml(g.name)} · 測站 ${s.id}</b>` +
-        `<br>座標：${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}` +
-        `<br>方位角：${s.azimuth.toFixed(1)}°${flag}`;
+        `<b>${escapeHtml(g.name)} · ${t('測站', 'Station')} ${s.id}</b>` +
+        `<br>${t('座標', 'Coordinates')}: ${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}` +
+        `<br>${t('方位角', 'Azimuth')}: ${s.azimuth.toFixed(1)}°${flag}`;
       drawGroupStation(s.lat, s.lon, color, g.name, info, selectGroup);
       drawBearingLine(s.lat, s.lon, s.azimuth, lineLength, color, g.name, info, selectGroup);
       points.push({ lat: s.lat, lon: s.lon });
     });
 
     if (g.result) {
-      const t = g.result.target;
+      const tgt = g.result.target;
       const a = g.result.minAcuteAngle;
       const info =
-        `<b>${escapeHtml(g.name)} · 估算目標</b>` +
-        `<br>座標：${t.lat.toFixed(5)}, ${t.lon.toFixed(5)}` +
-        `<br>最小銳角：${a.value.toFixed(1)}°${a.value < 30 ? ' ⚠ 夾角過小' : ''}` +
-        `<br>使用 ${g.calcStations.length - (g.ignoredIds || []).length} / ${g.calcStations.length} 站`;
-      drawTarget(t.lat, t.lon, color, g.name, info, selectGroup);
+        `<b>${escapeHtml(g.name)} · ${t('估算目標', 'Estimated target')}</b>` +
+        `<br>${t('座標', 'Coordinates')}: ${tgt.lat.toFixed(5)}, ${tgt.lon.toFixed(5)}` +
+        `<br>${t('最小銳角', 'Min. acute angle')}: ${a.value.toFixed(1)}°${a.value < 30 ? t(' ⚠ 夾角過小', ' ⚠ angle too small') : ''}` +
+        `<br>${t('使用', 'Using')} ${g.calcStations.length - (g.ignoredIds || []).length} / ${g.calcStations.length} ${t('站', 'stations')}`;
+      drawTarget(tgt.lat, tgt.lon, color, g.name, info, selectGroup);
       points.push(g.result.target);
     }
   }
@@ -352,21 +370,23 @@ function renderLegend() {
 
     let detail, cls;
     if (g.dataInvalid) {
-      detail = '資料無效，請檢查 lat/lon/azimuth';
+      detail = t('資料無效，請檢查 lat/lon/azimuth', 'Invalid data — check lat/lon/azimuth');
       cls = 'legend-detail danger';
     } else if (g.singlePoint) {
-      detail = '僅有 1 筆定位點';
+      detail = t('僅有 1 筆定位點', 'Only 1 station');
       cls = 'legend-detail danger';
     } else if (g.result) {
-      const t = g.result.target;
+      const tgt = g.result.target;
       const a = g.result.minAcuteAngle;
       const warn = a.value < 30;
       const ignoredN = g.ignoredIds.length;
-      const stnText = ignoredN ? `${n} 站（忽略 ${ignoredN}）` : `${n} 站`;
-      detail = `${stnText} · ${t.lat.toFixed(5)}, ${t.lon.toFixed(5)} · 銳角 ${a.value.toFixed(1)}°${warn ? ' ⚠' : ''}`;
+      const stnText = ignoredN
+        ? t(`${n} 站（忽略 ${ignoredN}）`, `${n} stations (${ignoredN} ignored)`)
+        : t(`${n} 站`, `${n} stations`);
+      detail = `${stnText} · ${tgt.lat.toFixed(5)}, ${tgt.lon.toFixed(5)} · ${t('銳角', 'angle')} ${a.value.toFixed(1)}°${warn ? ' ⚠' : ''}`;
       cls = ignoredN ? 'legend-detail partial' : (warn ? 'legend-detail warn' : 'legend-detail');
     } else {
-      detail = `${n} 站 · 無交點`;
+      detail = t(`${n} 站 · 無交點`, `${n} stations · no intersection`);
       cls = 'legend-detail danger';
     }
 
@@ -374,7 +394,7 @@ function renderLegend() {
     row.className = 'legend-row';
     row.dataset.group = g.name;
     row.innerHTML = `
-      <input type="checkbox" data-name="${escapeHtml(g.name)}" ${g.visible ? 'checked' : ''}>
+      <input type="checkbox" data-name="${escapeHtml(g.name)}" aria-label="${escapeHtml(g.name)}" ${g.visible ? 'checked' : ''}>
       <span class="legend-swatch" style="background:${color}"></span>
       <div class="legend-body">
         <div class="legend-name">${escapeHtml(g.name)}</div>
@@ -434,11 +454,16 @@ function updateDateInputVisibility() {
   dateInputEl.hidden = state.dateMode === 'csv';
 }
 
+function syncPressed(btn, on) {
+  btn.classList.toggle('active', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+
 function setNorth(mode) {
   if (state.northMode === mode) return;
   state.northMode = mode;
-  btnNorthTrue.classList.toggle('active', mode === 'true');
-  btnNorthMag.classList.toggle('active', mode === 'magnetic');
+  syncPressed(btnNorthTrue, mode === 'true');
+  syncPressed(btnNorthMag, mode === 'magnetic');
   dateLabelEl.hidden = mode !== 'magnetic';
   recompute();
 }
@@ -453,8 +478,8 @@ dateInputEl.addEventListener('change', e => {
 function setDateMode(mode) {
   if (state.dateMode === mode) return;
   state.dateMode = mode;
-  btnDateCustom.classList.toggle('active', mode === 'custom');
-  btnDateCsv.classList.toggle('active', mode === 'csv');
+  syncPressed(btnDateCustom, mode === 'custom');
+  syncPressed(btnDateCsv, mode === 'csv');
   updateDateInputVisibility();
   if (state.northMode === 'magnetic') recompute();
 }
@@ -464,8 +489,8 @@ btnDateCsv.addEventListener('click', () => { if (!btnDateCsv.disabled) setDateMo
 function setLine(algo) {
   if (state.lineAlgorithm === algo) return;
   state.lineAlgorithm = algo;
-  btnLinePlanar.classList.toggle('active', algo === 'planar');
-  btnLineGeodesic.classList.toggle('active', algo === 'geodesic');
+  syncPressed(btnLinePlanar, algo === 'planar');
+  syncPressed(btnLineGeodesic, algo === 'geodesic');
   recompute();
 }
 btnLinePlanar.addEventListener('click', () => setLine('planar'));
@@ -474,8 +499,8 @@ btnLineGeodesic.addEventListener('click', () => setLine('geodesic'));
 function setEst(est) {
   if (state.estimator === est) return;
   state.estimator = est;
-  btnEstCentroid.classList.toggle('active', est === 'centroid');
-  btnEstMle.classList.toggle('active', est === 'mle');
+  syncPressed(btnEstCentroid, est === 'centroid');
+  syncPressed(btnEstMle, est === 'mle');
   recompute();
 }
 btnEstCentroid.addEventListener('click', () => setEst('centroid'));
@@ -503,6 +528,7 @@ dropzoneEl.addEventListener('drop', e => {
 function readFile(file) {
   const reader = new FileReader();
   reader.onload = () => loadCSV(reader.result);
+  reader.onerror = () => showError(t('檔案讀取失敗，請再試一次', 'Could not read the file — please try again'));
   reader.readAsText(file);
 }
 
@@ -616,12 +642,44 @@ document.getElementById('btn-clear-data').addEventListener('click', () => {
 });
 
 // ── Help toggle ────────────────────────────────────────────────────────────
+function refreshHelpToggle() {
+  const open = !document.getElementById('help-body').hidden;
+  const btn = document.getElementById('help-toggle');
+  btn.textContent = t('❓ 使用說明', '❓ How to use') + (open ? ' ▼' : ' ▶');
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 document.getElementById('help-toggle').addEventListener('click', () => {
   const body = document.getElementById('help-body');
   body.hidden = !body.hidden;
-  document.getElementById('help-toggle').textContent =
-    body.hidden ? '❓ 使用說明 ▶' : '❓ 使用說明 ▼';
+  refreshHelpToggle();
 });
+
+// ── Shared Field-Box UI language switch: rebuild dynamic strings ───────────
+function refreshDynamicLabels() {
+  document.getElementById('map').setAttribute('aria-label', t('定位地圖', 'Triangulation map'));
+  dateInputEl.setAttribute('aria-label', t('自訂日期', 'Custom date'));
+  if (state.colIdx) {
+    btnDateCsv.title = state.colIdx.date !== -1 ? '' : t('CSV 無 date 欄', 'The CSV has no date column');
+  }
+  refreshHelpToggle();
+}
+document.addEventListener('fb:langchange', () => {
+  refreshDynamicLabels();
+  // App-bar may wrap/unwarp with longer labels; let Leaflet refill the map.
+  setTimeout(() => { if (typeof map !== 'undefined' && map) map.invalidateSize(); }, 0);
+  refreshUploadStatus();
+  if (state.groups.length) {
+    renderLegend();
+    redraw(false); // rebuild map popups in the new language
+  }
+  if (!mappingModal.hidden && state.rawHeader.length) {
+    // Refill the mapping selects (placeholder text) keeping current picks.
+    const picks = [selGroup, selLat, selLon, selAzimuth, selDate].map(sel => sel.value);
+    openMappingModal(true);
+    [selGroup, selLat, selLon, selAzimuth, selDate].forEach((sel, i) => { sel.value = picks[i]; });
+  }
+});
+refreshDynamicLabels();
 
 function downloadCSV(filename, text) {
   const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' });

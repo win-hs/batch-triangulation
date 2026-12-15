@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" data-fb-title-zh="BatchTriangulation：批次三角定位工具" data-fb-title-en="BatchTriangulation: Batch Triangulation Tool"
+      data-fb-desc-zh="免費線上批次三角定位工具：上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，並下載結果 CSV。支援真北／磁北、平面／Geodesic、Centroid／MLE。純網頁工具，免安裝、資料不上傳。"
+      data-fb-desc-en="Free online batch triangulation tool: upload a CSV to compute many radio-telemetry locations at once, show them all on one map, and download the result CSV. True/magnetic north, planar/geodesic, centroid/MLE. Runs in your browser — no install, no upload.">
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-47N93VC0CC"></script>
@@ -12,107 +14,157 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BatchTriangulation：批次三角定位工具</title>
-  <meta name="description" content="批次三角定位工具，上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，下載結果 CSV。">
+  <meta name="description" content="免費線上批次三角定位工具：上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，並下載結果 CSV。支援真北／磁北、平面／Geodesic、Centroid／MLE。純網頁工具，免安裝、資料不上傳。">
   <link rel="canonical" href="https://win-hs.github.io/batch-triangulation/">
   <meta property="og:title" content="BatchTriangulation：批次三角定位工具">
-  <meta property="og:description" content="上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上。">
+  <meta property="og:description" content="上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，下載結果 CSV。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://win-hs.github.io/batch-triangulation/">
   <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:site_name" content="Field-Box 野外調查工具箱">
+  <meta property="og:image" content="https://win-hs.github.io/batch-triangulation/logo.png">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="BatchTriangulation：批次三角定位工具">
+  <meta name="twitter:description" content="上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，下載結果 CSV。">
+  <meta name="twitter:image" content="https://win-hs.github.io/batch-triangulation/logo.png">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131314">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "BatchTriangulation：批次三角定位工具",
+    "alternateName": "BatchTriangulation: Batch Triangulation Tool",
+    "url": "https://win-hs.github.io/batch-triangulation/",
+    "description": "免費線上批次三角定位工具：上傳 CSV 一次計算多組無線電追蹤定位，全部顯示在同一張地圖上，並下載結果 CSV。支援真北／磁北、平面／Geodesic、Centroid／MLE。純網頁工具，免安裝、資料不上傳。",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": ["zh-TW", "en"],
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+    "featureList": [
+      "CSV 批次上傳與欄位對應，一次計算多個定位組",
+      "真北／磁北（WMM2025 磁偏角自動換算）",
+      "平面／Geodesic 交會算法，Centroid／MLE 估算器",
+      "所有定位組顯示在同一張地圖上，圖例可勾選顯示",
+      "結果 CSV 下載，保留原始欄位",
+      "資料只在瀏覽器處理，不上傳"
+    ],
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Field-Box 野外調查工具箱",
+      "url": "https://win-hs.github.io/portfolio/field-box/"
+    }
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 
   <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Turf.js -->
-  <script src="https://unpkg.com/@turf/turf@6.5.0/turf.min.js"></script>
-
-  <!-- geomag.js (WMM2025 magnetic declination, self-hosted) -->
-  <script src="js/geomag.js"></script>
-
+  <!-- Field-Box shared UI: theme (sun|moon pill) + 中文/EN, remembered across
+       all tools. Script first, no defer, so the saved theme applies before
+       first paint. ?v= busts the GitHub Pages/browser cache when the shared
+       files change — bump it on future shared-UI updates. -->
+  <script src="https://win-hs.github.io/portfolio/assets/js/field-box-ui.js?v=2"></script>
+  <link rel="stylesheet" href="https://win-hs.github.io/portfolio/assets/css/field-box-ui.css?v=2">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/batch.css">
 </head>
 <body>
+<noscript><p style="padding:16px">這個工具需要 JavaScript 才能運作。This tool requires JavaScript.</p></noscript>
 
 <!-- ── Top app bar (full width, above map + panel) ─────────────────── -->
 <header class="app-bar">
   <div class="app-bar-brand">
-    <img class="app-bar-logo" src="logo.png" alt="">
-    <h1 class="app-bar-title">BatchTriangulation：批次三角定位工具</h1>
+    <img class="app-bar-logo" src="logo.png" alt="BatchTriangulation logo" width="32" height="32">
+    <h1 class="app-bar-title" data-i18n-zh="BatchTriangulation：批次三角定位工具" data-i18n-en="BatchTriangulation: Batch Triangulation">BatchTriangulation：批次三角定位工具</h1>
   </div>
   <nav class="app-bar-actions">
     <a class="md-btn" href="https://win-hs.github.io/portfolio/field-box/">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20v-2z"/></svg>
-      返回 Field-Box 首頁
+      <span data-i18n-zh="返回 Field-Box 首頁" data-i18n-en="Back to Field-Box">返回 Field-Box 首頁</span>
     </a>
     <button type="button" class="md-btn fb-contact-open" data-tool="BatchTriangulation">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
-      回報問題
+      <span data-i18n-zh="回報問題" data-i18n-en="Report a problem">回報問題</span>
     </button>
-    <span class="visit-chip">總造訪次數<b id="visits">--------</b></span>
+    <span class="visit-chip"><span data-i18n-zh="造訪" data-i18n-en="Visits">造訪</span><b id="visits">—</b><span data-i18n-zh="次" data-i18n-en="">次</span></span>
+    <span class="fb-theme" role="group" aria-label="Theme">
+      <button type="button" data-fb-theme="light" aria-label="日間模式"></button>
+      <button type="button" data-fb-theme="dark" aria-label="夜間模式"></button>
+    </span>
+    <span class="fb-lang" role="group" aria-label="Language">
+      <button type="button" data-fb-lang="zh">中文</button>
+      <button type="button" data-fb-lang="en">EN</button>
+    </span>
   </nav>
 </header>
 
 <div class="app-body">
 
 <!-- ── Map (left, fills remaining width) ──────────────────────────── -->
-<div id="map"></div>
+<div id="map" aria-label="定位地圖"></div>
 
 <!-- ── Right panel ────────────────────────────────────────────────── -->
 <div id="panel">
 
   <!-- Error banner -->
-  <div id="error-banner" hidden></div>
+  <div id="error-banner" role="alert" hidden></div>
 
   <!-- ① CSV 上傳 -->
   <div class="section">
-    <div class="section-title">CSV 上傳</div>
+    <div class="section-title" data-i18n-zh="CSV 上傳" data-i18n-en="CSV upload">CSV 上傳</div>
     <div id="dropzone">
-      <div class="dz-icon">⬆</div>
-      <div class="dz-main">拖放或選擇 CSV</div>
-      <div class="dz-hint">上傳後指定對應欄位，定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）、日期（Date），其餘欄位忽略但保留於輸出。</div>
+      <div class="dz-icon" aria-hidden="true">⬆</div>
+      <div class="dz-main" data-i18n-zh="拖放或選擇 CSV" data-i18n-en="Drop or choose a CSV">拖放或選擇 CSV</div>
+      <div class="dz-hint" data-i18n-zh="上傳後指定對應欄位，定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）、日期（Date），其餘欄位忽略但保留於輸出。" data-i18n-en="After uploading, map the columns: Group, Longitude, Latitude, Azimuth and Date. Other columns are ignored but kept in the output.">上傳後指定對應欄位，定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）、日期（Date），其餘欄位忽略但保留於輸出。</div>
       <div class="dz-actions">
-        <button id="btn-choose" class="btn-action">選擇檔案</button>
-        <button id="btn-sample" class="btn-action">下載範例</button>
+        <button type="button" id="btn-choose" class="btn-action" data-i18n-zh="選擇檔案" data-i18n-en="Choose file">選擇檔案</button>
+        <button type="button" id="btn-sample" class="btn-action" data-i18n-zh="下載範例" data-i18n-en="Download sample">下載範例</button>
       </div>
       <input type="file" id="file-input" accept=".csv,text/csv" hidden>
     </div>
-    <div id="upload-status" class="inline-note" hidden></div>
+    <div id="upload-status" class="inline-note" aria-live="polite" hidden></div>
   </div>
 
   <!-- ② 全域設定 -->
   <div class="section" id="global-settings">
-    <div class="section-title">全域設定（套用所有組）</div>
+    <div class="section-title" data-i18n-zh="全域設定（套用所有組）" data-i18n-en="Global settings (all groups)">全域設定（套用所有組）</div>
     <div class="control-row">
-      <div class="radio-group">
-        <button id="btn-north-true"     class="radio-btn active">真北</button>
-        <button id="btn-north-magnetic" class="radio-btn">磁北</button>
+      <div class="radio-group" role="group" aria-label="North reference">
+        <button type="button" id="btn-north-true" class="radio-btn active" aria-pressed="true" data-i18n-zh="真北" data-i18n-en="True north">真北</button>
+        <button type="button" id="btn-north-magnetic" class="radio-btn" aria-pressed="false" data-i18n-zh="磁北" data-i18n-en="Magnetic north">磁北</button>
       </div>
     </div>
     <div id="date-label" class="date-row" hidden>
-      <div class="radio-group">
-        <button id="btn-date-csv"    class="radio-btn">CSV 日期</button>
-        <button id="btn-date-custom" class="radio-btn active">自訂日期</button>
+      <div class="radio-group" role="group" aria-label="Date source">
+        <button type="button" id="btn-date-csv" class="radio-btn" aria-pressed="false" data-i18n-zh="CSV 日期" data-i18n-en="CSV date">CSV 日期</button>
+        <button type="button" id="btn-date-custom" class="radio-btn active" aria-pressed="true" data-i18n-zh="自訂日期" data-i18n-en="Custom date">自訂日期</button>
       </div>
-      <input type="date" id="date-input">
+      <input type="date" id="date-input" aria-label="自訂日期" title="自訂日期" data-i18n-title-zh="自訂日期" data-i18n-title-en="Custom date">
     </div>
     <div class="algo-row">
       <div>
-        <div class="sub-label">交會算法</div>
-        <div class="radio-group">
-          <button id="btn-line-planar"   class="radio-btn active">平面</button>
-          <button id="btn-line-geodesic" class="radio-btn">Geodesic</button>
+        <div class="sub-label" data-i18n-zh="交會算法" data-i18n-en="Intersection">交會算法</div>
+        <div class="radio-group" role="group" aria-label="Intersection algorithm">
+          <button type="button" id="btn-line-planar" class="radio-btn active" aria-pressed="true" data-i18n-zh="平面" data-i18n-en="Planar">平面</button>
+          <button type="button" id="btn-line-geodesic" class="radio-btn" aria-pressed="false">Geodesic</button>
         </div>
       </div>
       <div>
-        <div class="sub-label">估算器</div>
-        <div class="radio-group">
-          <button id="btn-est-centroid" class="radio-btn active">Centroid</button>
-          <button id="btn-est-mle"      class="radio-btn">MLE</button>
+        <div class="sub-label" data-i18n-zh="估算器" data-i18n-en="Estimator">估算器</div>
+        <div class="radio-group" role="group" aria-label="Estimator">
+          <button type="button" id="btn-est-centroid" class="radio-btn active" aria-pressed="true">Centroid</button>
+          <button type="button" id="btn-est-mle" class="radio-btn" aria-pressed="false">MLE</button>
         </div>
       </div>
     </div>
@@ -121,43 +173,43 @@
   <!-- ③ 定位組圖例 -->
   <div class="section" id="legend-section">
     <div class="legend-header">
-      <span class="section-title">定位組（依 group）</span>
+      <span class="section-title" data-i18n-zh="定位組（依 group）" data-i18n-en="Groups (by group)">定位組（依 group）</span>
       <span id="legend-actions" hidden>
-        <button id="btn-select-all" class="link-btn">全選</button>
-        <button id="btn-deselect-all" class="link-btn">全取消</button>
-        <button id="btn-deselect-empty" class="link-btn">取消無交會點</button>
+        <button type="button" id="btn-select-all" class="link-btn" data-i18n-zh="全選" data-i18n-en="Select all">全選</button>
+        <button type="button" id="btn-deselect-all" class="link-btn" data-i18n-zh="全取消" data-i18n-en="Select none">全取消</button>
+        <button type="button" id="btn-deselect-empty" class="link-btn" data-i18n-zh="取消無交會點" data-i18n-en="Hide no-intersection">取消無交會點</button>
       </span>
     </div>
     <div id="legend-list"></div>
-    <div id="legend-empty" class="inline-note">尚未上傳資料</div>
+    <div id="legend-empty" class="inline-note" data-i18n-zh="尚未上傳資料" data-i18n-en="No data uploaded yet">尚未上傳資料</div>
   </div>
 
   <!-- ④ 下載結果 -->
   <div class="section" id="download-section" hidden>
-    <button id="btn-download" class="btn-download-main">⬇ 下載結果 CSV</button>
-    <button id="btn-clear-data" class="btn-clear-main">🗑 清空資料</button>
+    <button type="button" id="btn-download" class="btn-download-main" data-i18n-zh="⬇ 下載結果 CSV" data-i18n-en="⬇ Download result CSV">⬇ 下載結果 CSV</button>
+    <button type="button" id="btn-clear-data" class="btn-clear-main" data-i18n-zh="🗑 清空資料" data-i18n-en="🗑 Clear data">🗑 清空資料</button>
   </div>
 
   <!-- ⑤ 使用說明 -->
   <div class="section" id="help-section">
-    <button id="help-toggle" class="link-btn">❓ 使用說明 ▶</button>
+    <button type="button" id="help-toggle" class="link-btn" aria-expanded="false" aria-controls="help-body">❓ 使用說明 ▶</button>
     <dl id="help-body" hidden>
-      <dt>CSV 格式與欄位對應</dt>
-      <dd>每列一個觀測站。上傳後會跳出對應畫面，預覽前 10 筆並由你指定各欄對應：定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）為必填，日期（Date）可選（磁北用）；同名欄會自動預選。其餘欄位忽略但保留於輸出。同一定位組的多列構成一組（≥ 2 站才能定位）。</dd>
-      <dt>真北 / 磁北</dt>
-      <dd>方位角基準。選磁北時系統依各站座標自動換算磁偏角為真北，並可選日期來源：「CSV 日期」逐列讀 <code>date</code> 欄（缺漏時退回今天）；「自訂日期」用右側日期欄套用全部（此時才顯示日期欄）。</dd>
-      <dt>平面 / Geodesic</dt>
-      <dd>平面：緯經視為 XY，速度快，＜100 km 誤差小。Geodesic：球面大圓交會，長距離更準確。</dd>
+      <dt data-i18n-zh="CSV 格式與欄位對應" data-i18n-en="CSV format and column mapping">CSV 格式與欄位對應</dt>
+      <dd data-i18n-html-zh="每列一個觀測站。上傳後會跳出對應畫面，預覽前 10 筆並由你指定各欄對應：定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）為必填，日期（Date）可選（磁北用）；同名欄會自動預選。其餘欄位忽略但保留於輸出。同一定位組的多列構成一組（≥ 2 站才能定位）。" data-i18n-html-en="One row per observation station. After uploading, a mapping dialog previews the first 10 rows and lets you assign each column: Group, Longitude, Latitude and Azimuth are required; Date is optional (for magnetic north). Matching column names are pre-selected. Other columns are ignored but kept in the output. Rows sharing a group form one group (≥ 2 stations needed to locate).">每列一個觀測站。上傳後會跳出對應畫面，預覽前 10 筆並由你指定各欄對應：定位組（Group）、經度（Longitude）、緯度（Latitude）、方位角（Azimuth）為必填，日期（Date）可選（磁北用）；同名欄會自動預選。其餘欄位忽略但保留於輸出。同一定位組的多列構成一組（≥ 2 站才能定位）。</dd>
+      <dt data-i18n-zh="真北 / 磁北" data-i18n-en="True north / magnetic north">真北 / 磁北</dt>
+      <dd data-i18n-html-zh="方位角基準。選磁北時系統依各站座標自動換算磁偏角為真北，並可選日期來源：「CSV 日期」逐列讀 <code>date</code> 欄（缺漏時退回今天）；「自訂日期」用右側日期欄套用全部（此時才顯示日期欄）。" data-i18n-html-en="The azimuth reference. With magnetic north, declination is converted to true north per station, and you can choose the date source: “CSV date” reads each row's <code>date</code> column (falling back to today when missing); “Custom date” applies the date field to all rows (the field only shows then).">方位角基準。選磁北時系統依各站座標自動換算磁偏角為真北，並可選日期來源：「CSV 日期」逐列讀 <code>date</code> 欄（缺漏時退回今天）；「自訂日期」用右側日期欄套用全部（此時才顯示日期欄）。</dd>
+      <dt data-i18n-zh="平面 / Geodesic" data-i18n-en="Planar / Geodesic">平面 / Geodesic</dt>
+      <dd data-i18n-zh="平面：緯經視為 XY，速度快，＜100 km 誤差小。Geodesic：球面大圓交會，長距離更準確。" data-i18n-en="Planar treats lat/lon as XY — fast, with small error under 100 km. Geodesic uses spherical great-circle intersection — more accurate over long distances.">平面：緯經視為 XY，速度快，＜100 km 誤差小。Geodesic：球面大圓交會，長距離更準確。</dd>
       <dt>Centroid / MLE</dt>
-      <dd>Centroid：兩兩交點平均。MLE：對方位誤差加權，精度較高。</dd>
-      <dt>最小銳角</dt>
-      <dd>兩方位線夾角，建議 ＞30°；過小時定位誤差急遽放大。</dd>
-      <dt>圖例與勾選</dt>
-      <dd>各組預設全部勾選（含無交點組）。可用「全選」勾回全部、「取消無交會點」一次取消所有無交點組。取消勾選的組不繪製於地圖；點圖例列可縮放至該組。</dd>
-      <dt>忽略與無交點</dt>
-      <dd>組內若有方位線與其他線都不交會，會自動忽略該站、用其餘有效交點定位，圖例以紅字標示「忽略 N」。整組都無有效交會（含不足 2 站）則列為「無交點」（仍可勾選顯示其方位線）。</dd>
-      <dt>輸出 CSV</dt>
-      <dd>原始欄位順序原樣保留，於最後附加 <code>tri_lat, tri_long, tri_status</code>；若原檔已有同名欄則改用 <code>tri_lat_1</code> 等後綴、保留原欄。狀態為 OK／忽略：無交點／無交點／資料無效。</dd>
+      <dd data-i18n-zh="Centroid：兩兩交點平均。MLE：對方位誤差加權，精度較高。" data-i18n-en="Centroid averages all pairwise intersections. MLE weights by bearing error for higher accuracy.">Centroid：兩兩交點平均。MLE：對方位誤差加權，精度較高。</dd>
+      <dt data-i18n-zh="最小銳角" data-i18n-en="Minimum acute angle">最小銳角</dt>
+      <dd data-i18n-zh="兩方位線夾角，建議 ＞30°；過小時定位誤差急遽放大。" data-i18n-en="The angle between two bearing lines; &gt;30° is recommended. When it is too small, location error grows rapidly.">兩方位線夾角，建議 ＞30°；過小時定位誤差急遽放大。</dd>
+      <dt data-i18n-zh="圖例與勾選" data-i18n-en="Legend and checkboxes">圖例與勾選</dt>
+      <dd data-i18n-zh="各組預設全部勾選（含無交點組）。可用「全選」勾回全部、「取消無交會點」一次取消所有無交點組。取消勾選的組不繪製於地圖；點圖例列可縮放至該組。" data-i18n-en="All groups start checked (including no-intersection groups). Use “Select all” to re-check everything, or “Hide no-intersection” to uncheck all groups without an intersection at once. Unchecked groups are not drawn on the map; click a legend row to zoom to that group.">各組預設全部勾選（含無交點組）。可用「全選」勾回全部、「取消無交會點」一次取消所有無交點組。取消勾選的組不繪製於地圖；點圖例列可縮放至該組。</dd>
+      <dt data-i18n-zh="忽略與無交點" data-i18n-en="Ignored stations and no intersection">忽略與無交點</dt>
+      <dd data-i18n-zh="組內若有方位線與其他線都不交會，會自動忽略該站、用其餘有效交點定位，圖例以紅字標示「忽略 N」。整組都無有效交會（含不足 2 站）則列為「無交點」（仍可勾選顯示其方位線）。" data-i18n-en="If a station's bearing line intersects no other line in its group, that station is ignored and the remaining valid intersections are used; the legend marks it in red as “ignored N”. A group with no valid intersection at all (including fewer than 2 stations) is listed as “no intersection” (it can still be checked to show its bearing lines).">組內若有方位線與其他線都不交會，會自動忽略該站、用其餘有效交點定位，圖例以紅字標示「忽略 N」。整組都無有效交會（含不足 2 站）則列為「無交點」（仍可勾選顯示其方位線）。</dd>
+      <dt data-i18n-zh="輸出 CSV" data-i18n-en="Output CSV">輸出 CSV</dt>
+      <dd data-i18n-html-zh="原始欄位順序原樣保留，於最後附加 <code>tri_lat, tri_long, tri_status</code>；若原檔已有同名欄則改用 <code>tri_lat_1</code> 等後綴、保留原欄。狀態為 OK／忽略：無交點／無交點／資料無效。" data-i18n-html-en="Original columns are kept in order, with <code>tri_lat, tri_long, tri_status</code> appended at the end; if those names already exist, suffixes such as <code>tri_lat_1</code> are used and the original columns are kept. Status values are OK / ignored: no intersection / no intersection / invalid data.">原始欄位順序原樣保留，於最後附加 <code>tri_lat, tri_long, tri_status</code>；若原檔已有同名欄則改用 <code>tri_lat_1</code> 等後綴、保留原欄。狀態為 OK／忽略：無交點／無交點／資料無效。</dd>
     </dl>
   </div>
 
@@ -168,32 +220,35 @@
 
 <!-- ── Column-mapping modal (covers the map) ──────────────────────── -->
 <div id="mapping-modal" hidden>
-  <div id="mapping-box">
+  <div id="mapping-box" role="dialog" aria-modal="true" aria-labelledby="mapping-title">
     <div id="mapping-head">
-      <span id="mapping-title">欄位對應</span>
-      <span id="mapping-sub">指定 CSV 各欄對應的欄位，下方為前 10 筆預覽</span>
+      <span id="mapping-title" data-i18n-zh="欄位對應" data-i18n-en="Column mapping">欄位對應</span>
+      <span id="mapping-sub" data-i18n-zh="指定 CSV 各欄對應的欄位，下方為前 10 筆預覽" data-i18n-en="Assign each CSV column below; the first 10 rows are previewed">指定 CSV 各欄對應的欄位，下方為前 10 筆預覽</span>
     </div>
 
     <div id="mapping-selectors">
-      <label>定位組（Group）<select id="map-col-group"></select></label>
-      <label>經度（Longitude）<select id="map-col-lon"></select></label>
-      <label>緯度（Latitude）<select id="map-col-lat"></select></label>
-      <label>方位角（Azimuth）<select id="map-col-azimuth"></select></label>
-      <label>日期（Date）<select id="map-col-date"></select></label>
+      <label><span data-i18n-zh="定位組（Group）" data-i18n-en="Group">定位組（Group）</span><select id="map-col-group"></select></label>
+      <label><span data-i18n-zh="經度（Longitude）" data-i18n-en="Longitude">經度（Longitude）</span><select id="map-col-lon"></select></label>
+      <label><span data-i18n-zh="緯度（Latitude）" data-i18n-en="Latitude">緯度（Latitude）</span><select id="map-col-lat"></select></label>
+      <label><span data-i18n-zh="方位角（Azimuth）" data-i18n-en="Azimuth">方位角（Azimuth）</span><select id="map-col-azimuth"></select></label>
+      <label><span data-i18n-zh="日期（Date）" data-i18n-en="Date">日期（Date）</span><select id="map-col-date"></select></label>
     </div>
 
     <div id="mapping-preview"></div>
 
-    <div id="mapping-error" hidden></div>
+    <div id="mapping-error" role="alert" hidden></div>
 
     <div id="mapping-actions">
-      <button id="mapping-cancel" class="btn-secondary">取消</button>
-      <button id="mapping-confirm" class="btn-primary">確認</button>
+      <button type="button" id="mapping-cancel" class="btn-secondary" data-i18n-zh="取消" data-i18n-en="Cancel">取消</button>
+      <button type="button" id="mapping-confirm" class="btn-primary" data-i18n-zh="確認" data-i18n-en="Confirm">確認</button>
     </div>
   </div>
 </div>
 
-<!-- App scripts -->
+<!-- App scripts (Leaflet/geomag moved out of <head>: they blocked first paint) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- geomag.js (WMM2025 magnetic declination, self-hosted) -->
+<script src="js/geomag.js"></script>
 <script src="js/core.js"></script>
 <script src="js/magnetic.js"></script>
 <script src="js/map.js"></script>
@@ -202,11 +257,11 @@
 (function () {
   fetch('https://abacus.jasoncameron.dev/hit/batch-triangulation-awen-9/live-visits')
     .then(r => r.json())
-    .then(j => { document.getElementById('visits').textContent = String(Number(j.value)).padStart(8, '0'); })
+    .then(j => { document.getElementById('visits').textContent = Number(j.value).toLocaleString('en-US'); })
     .catch(() => { document.getElementById('visits').textContent = '—'; });
 })();
 </script>
 
-<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js" defer></script>
+<script src="https://win-hs.github.io/portfolio/assets/js/contact-drawer.js?v=2" defer></script>
 </body>
 </html>
